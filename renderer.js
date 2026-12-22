@@ -1,7 +1,7 @@
 // Optional post-processing. Direct rendering remains the default and fallback.
 export function createRenderPipeline(renderer,scene,camera){
  let composer=null, pending=false, failed=false, width=0,height=0,ratio=0;
- const enabled=new URLSearchParams(location.search).get('post')==='1';
+ const params=new URLSearchParams(location.search), ao=params.get('ao')==='1', enabled=ao||params.get('post')==='1';
  async function initialize(){
   pending=true;
   try{
@@ -9,7 +9,7 @@ export function createRenderPipeline(renderer,scene,camera){
     import('three/addons/postprocessing/EffectComposer.js'),
     import('three/addons/postprocessing/RenderPass.js'),
     import('three/addons/postprocessing/OutputPass.js')]);
-   const c=new EffectComposer(renderer);c.addPass(new RenderPass(scene,camera));c.addPass(new OutputPass());composer=c;
+   const c=new EffectComposer(renderer);c.addPass(new RenderPass(scene,camera));if(ao){try{const {GTAOPass}=await import('three/addons/postprocessing/GTAOPass.js');const pass=new GTAOPass(scene,camera,Math.max(1,innerWidth),Math.max(1,innerHeight));c.addPass(pass);}catch(e){console.warn('GTAO unavailable',e);}}c.addPass(new OutputPass());composer=c;
   }catch(e){failed=true;console.warn('Post-processing unavailable',e);}
   finally{pending=false;}
  }

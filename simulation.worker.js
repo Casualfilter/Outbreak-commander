@@ -1,0 +1,2 @@
+import {CatmullRomCurve3,Vector3} from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+self.onmessage=({data})=>{try{const tables=data.routes.map(points=>{if(!points)return null;const c=new CatmullRomCurve3(points.map(p=>new Vector3(...p))),n=4096,a=new Float32Array((n+1)*6);for(let i=0;i<=n;i++){const p=c.getPointAt(i/n),t=c.getTangentAt(i/n);a.set([p.x,p.y,p.z,t.x,t.y,t.z],i*6);}return a;});self.postMessage({tables},tables.filter(Boolean).map(a=>a.buffer));}catch(e){self.postMessage({error:String(e)});}};
